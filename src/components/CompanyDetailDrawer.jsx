@@ -1,0 +1,247 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  Calendar,
+  Check,
+  Copy,
+  History,
+  Landmark,
+  MapPin,
+  X,
+} from 'lucide-react';
+import StatusBadge from './StatusBadge.jsx';
+import {
+  formatCapitalCompact,
+  formatCapitalFull,
+  formatDate,
+} from '../utils/format.js';
+
+function formatEntityTypeCode(code) {
+  if (code === 'PTC') return 'Private (PTC)';
+  if (code === 'PLC') return 'Public (PLC)';
+  return code || '—';
+}
+
+export default function CompanyDetailDrawer({ company, onClose }) {
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
+  useEffect(() => {
+    setCopied(false);
+  }, [company]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!company) return undefined;
+
+    previousFocusRef.current = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeButtonRef.current?.focus();
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+      previousFocusRef.current?.focus?.();
+    };
+  }, [company, onClose]);
+
+  if (!company) return null;
+
+  const handleCopyCin = async () => {
+    try {
+      await navigator.clipboard.writeText(company.cin);
+      setCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Ignore clipboard failures in restricted environments.
+    }
+  };
+
+  const cinParts =
+    company.cinNormalized.length === 21
+      ? [
+          {
+            label: 'Listing',
+            value:
+              company.cinNormalized[0] === 'U'
+                ? 'Unlisted (U)'
+                : company.cinNormalized[0] === 'L'
+                  ? 'Listed (L)'
+                  : company.cinNormalized[0],
+          },
+          { label: 'NIC Code', value: company.cinNormalized.slice(1, 6) },
+          { label: 'State Code', value: company.stateCode },
+          { label: 'Inc. Year', value: company.cinNormalized.slice(8, 12) },
+          { label: 'Type', value: formatEntityTypeCode(company.companyType) },
+          { label: 'Sequence', value: company.cinNormalized.slice(15, 21) },
+        ]
+      : null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-end bg-navy-950/40 backdrop-blur-[2px] sm:items-stretch"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="company-drawer-title"
+      onClick={onClose}
+    >
+      <div
+        className="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white shadow-2xl sm:h-full sm:max-h-none sm:max-w-md sm:rounded-none sm:border-t-0 sm:border-l"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6 sm:py-5">
+          <div className="min-w-0">
+            <StatusBadge status={company.status} />
+            <h2
+              id="company-drawer-title"
+              className="mt-3 text-lg font-semibold leading-snug text-navy-900"
+            >
+              {company.name}
+            </h2>
+          </div>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close company details"
+            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-200"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* Scrollable body */}
+        <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5 sm:px-6">
+          {/* CIN block */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+              Corporate Identification Number (CIN)
+            </p>
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <span className="font-mono text-sm font-medium text-navy-900 break-all">
+                {company.cin}
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyCin}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-brand-300 hover:text-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    Copy
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Previous name */}
+          {company.oldName ? (
+            <div className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50/70 p-4">
+              <History className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+              <div>
+                <p className="text-[11px] font-semibold tracking-wider text-brand-700 uppercase">
+                  Previous Registered Name
+                </p>
+                <p className="mt-1 text-sm font-medium text-navy-900">{company.oldName}</p>
+              </div>
+            </div>
+          ) : (
+            <p className="rounded-xl border border-slate-200/80 bg-white px-4 py-3 text-xs text-slate-500">
+              No previous registered name recorded in the dataset.
+            </p>
+          )}
+
+          {/* Core facts */}
+          <dl className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+            <div className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+              <dt className="flex items-center gap-2 text-slate-500">
+                <MapPin className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                Registered state
+              </dt>
+              <dd className="font-medium text-slate-900">{company.state}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+              <dt className="flex items-center gap-2 text-slate-500">
+                <Calendar className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                Incorporated on
+              </dt>
+              <dd className="font-medium text-slate-900 tabular-nums">
+                {formatDate(company.incorporated)}
+              </dd>
+            </div>
+            <div className="flex items-start justify-between gap-4 px-4 py-3 text-sm">
+              <dt className="flex items-center gap-2 text-slate-500">
+                <Landmark className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                Paid-up capital
+              </dt>
+              <dd className="text-right tabular-nums">
+                <span className="block font-medium text-slate-900">
+                  {formatCapitalCompact(company.paidUpCapitalInr)}
+                </span>
+                {company.paidUpCapitalInr !== null ? (
+                  <span className="text-xs text-slate-500">
+                    {formatCapitalFull(company.paidUpCapitalInr)}
+                  </span>
+                ) : null}
+              </dd>
+            </div>
+          </dl>
+
+          {/* Decoded CIN structure */}
+          {cinParts ? (
+            <div>
+              <h3 className="mb-2.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                CIN Structure Breakdown
+              </h3>
+              <dl className="grid grid-cols-2 gap-2.5">
+                {cinParts.map(({ label, value }) => (
+                  <div
+                    key={label}
+                    className="rounded-lg border border-slate-200/80 bg-slate-50 px-3 py-2"
+                  >
+                    <dt className="text-[11px] text-slate-500">{label}</dt>
+                    <dd className="mt-0.5 font-mono text-xs font-medium text-navy-900">
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ) : null}
+        </div>
+
+        {/* Footer */}
+        <div className="border-t border-slate-200 bg-slate-50 px-5 py-3.5 sm:px-6">
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full rounded-lg bg-navy-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-navy-700 focus:ring-offset-2"
+          >
+            Close details
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
