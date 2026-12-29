@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   Calendar,
   Check,
@@ -57,9 +58,8 @@ export default function CompanyDetailDrawer({ company, onClose }) {
     };
   }, [company, onClose]);
 
-  if (!company) return null;
-
   const handleCopyCin = async () => {
+    if (!company) return;
     try {
       await navigator.clipboard.writeText(company.cin);
       setCopied(true);
@@ -71,7 +71,7 @@ export default function CompanyDetailDrawer({ company, onClose }) {
   };
 
   const cinParts =
-    company.cinNormalized.length === 21
+    company && company.cinNormalized.length === 21
       ? [
           {
             label: 'Listing',
@@ -91,157 +91,171 @@ export default function CompanyDetailDrawer({ company, onClose }) {
       : null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-end bg-[#10243A]/35 backdrop-blur-[1px] sm:items-stretch"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="company-drawer-title"
-      onClick={onClose}
-    >
-      <div
-        className="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-xl border-t border-[#E2E8F0] bg-white shadow-xl sm:h-full sm:max-h-none sm:max-w-md sm:rounded-none sm:border-t-0 sm:border-l"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6 sm:py-5">
-          <div className="min-w-0">
-            <StatusBadge status={company.status} />
-            <h2
-              id="company-drawer-title"
-              className="mt-3 text-lg font-semibold leading-snug text-navy-900"
-            >
-              {company.name}
-            </h2>
-          </div>
-          <button
-            ref={closeButtonRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Close company details"
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-200"
+    <AnimatePresence>
+      {company ? (
+        <motion.div
+          key="drawer-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 flex items-end justify-end bg-[#0B192B]/40 backdrop-blur-[2px] sm:items-stretch"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="company-drawer-title"
+          onClick={onClose}
+        >
+          <motion.div
+            key="drawer-panel"
+            initial={{ opacity: 0, x: 28 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 28 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-xl border-t border-[#E2E8F0] bg-white shadow-2xl sm:h-full sm:max-h-none sm:max-w-md sm:rounded-none sm:border-t-0 sm:border-l"
+            onClick={(e) => e.stopPropagation()}
           >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Scrollable body */}
-        <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5 sm:px-6">
-          {/* CIN block */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-              Corporate Identification Number (CIN)
-            </p>
-            <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="font-mono text-sm font-medium text-navy-900 break-all">
-                {company.cin}
-              </span>
+            {/* Header */}
+            <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] px-5 py-4 sm:px-6 sm:py-5">
+              <div className="min-w-0">
+                <StatusBadge status={company.status} />
+                <h2
+                  id="company-drawer-title"
+                  className="mt-3 font-heading text-lg font-semibold leading-snug text-[#10243A]"
+                >
+                  {company.name}
+                </h2>
+              </div>
               <button
+                ref={closeButtonRef}
                 type="button"
-                onClick={handleCopyCin}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-brand-300 hover:text-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                onClick={onClose}
+                aria-label="Close company details"
+                className="rounded-lg p-1.5 text-[#68788C] transition-colors hover:bg-[#F6F8FB] hover:text-[#10243A] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/20"
               >
-                {copied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    Copy
-                  </>
-                )}
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-          </div>
 
-          {/* Previous name */}
-          {company.oldName ? (
-            <div className="flex items-start gap-3 rounded-lg border border-[#DCE8FB] bg-[#EFF5FD]/70 p-4">
-              <History className="mt-0.5 h-4 w-4 shrink-0 text-[#315FCE]" aria-hidden="true" />
-              <div>
-                <p className="text-[11px] font-semibold tracking-wider text-[#264EB0] uppercase">
-                  Previous Registered Name
+            {/* Scrollable body */}
+            <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
+              {/* CIN block */}
+              <div className="rounded-lg border border-[#E2E8F0] bg-[#F6F8FB] p-4">
+                <p className="text-[11px] font-semibold tracking-wider text-[#68788C] uppercase">
+                  Corporate Identification Number (CIN)
                 </p>
-                <p className="mt-1 text-sm font-medium text-[#10243A]">{company.oldName}</p>
-              </div>
-            </div>
-          ) : (
-            <p className="rounded-xl border border-slate-200/80 bg-white px-4 py-3 text-xs text-slate-500">
-              No previous registered name recorded in the dataset.
-            </p>
-          )}
-
-          {/* Core facts */}
-          <dl className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
-            <div className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
-              <dt className="flex items-center gap-2 text-slate-500">
-                <MapPin className="h-4 w-4 text-slate-400" aria-hidden="true" />
-                Registered state
-              </dt>
-              <dd className="font-medium text-slate-900">{company.state}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
-              <dt className="flex items-center gap-2 text-slate-500">
-                <Calendar className="h-4 w-4 text-slate-400" aria-hidden="true" />
-                Incorporated on
-              </dt>
-              <dd className="font-medium text-slate-900 tabular-nums">
-                {formatDate(company.incorporated)}
-              </dd>
-            </div>
-            <div className="flex items-start justify-between gap-4 px-4 py-3 text-sm">
-              <dt className="flex items-center gap-2 text-slate-500">
-                <Landmark className="h-4 w-4 text-slate-400" aria-hidden="true" />
-                Paid-up capital
-              </dt>
-              <dd className="text-right tabular-nums">
-                <span className="block font-medium text-slate-900">
-                  {formatCapitalCompact(company.paidUpCapitalInr)}
-                </span>
-                {company.paidUpCapitalInr !== null ? (
-                  <span className="text-xs text-slate-500">
-                    {formatCapitalFull(company.paidUpCapitalInr)}
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <span className="font-mono text-sm font-medium text-[#10243A] break-all">
+                    {company.cin}
                   </span>
-                ) : null}
-              </dd>
-            </div>
-          </dl>
-
-          {/* Decoded CIN structure */}
-          {cinParts ? (
-            <div>
-              <h3 className="mb-2.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                CIN Structure Breakdown
-              </h3>
-              <dl className="grid grid-cols-2 gap-2.5">
-                {cinParts.map(({ label, value }) => (
-                  <div
-                    key={label}
-                    className="rounded-lg border border-slate-200/80 bg-slate-50 px-3 py-2"
+                  <button
+                    type="button"
+                    onClick={handleCopyCin}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#172B45] transition-colors hover:border-[#315FCE] hover:text-[#315FCE] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/20"
                   >
-                    <dt className="text-[11px] text-slate-500">{label}</dt>
-                    <dd className="mt-0.5 font-mono text-xs font-medium text-navy-900">
-                      {value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          ) : null}
-        </div>
+                    {copied ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[#07885E]" aria-hidden="true" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        Copy
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
 
-        {/* Footer */}
-        <div className="border-t border-slate-200 bg-slate-50 px-5 py-3.5 sm:px-6">
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full rounded-md bg-[#10243A] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#15283F] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/30 focus:ring-offset-1"
-          >
-            Close details
-          </button>
-        </div>
-      </div>
-    </div>
+              {/* Previous name */}
+              {company.oldName ? (
+                <div className="flex items-start gap-3 rounded-lg border border-[#DCE8FB] bg-[#EFF5FD]/70 p-4">
+                  <History className="mt-0.5 h-4 w-4 shrink-0 text-[#315FCE]" aria-hidden="true" />
+                  <div>
+                    <p className="text-[11px] font-semibold tracking-wider text-[#264EB0] uppercase">
+                      Previous Registered Name
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-[#10243A]">{company.oldName}</p>
+                  </div>
+                </div>
+              ) : (
+                <p className="rounded-lg border border-[#E2E8F0] bg-white px-4 py-3 text-xs text-[#68788C]">
+                  No previous registered name recorded in the dataset.
+                </p>
+              )}
+
+              {/* Core facts */}
+              <dl className="divide-y divide-[#E2E8F0] rounded-lg border border-[#E2E8F0] bg-white">
+                <div className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+                  <dt className="flex items-center gap-2 text-[#68788C]">
+                    <MapPin className="h-4 w-4" aria-hidden="true" />
+                    Registered state
+                  </dt>
+                  <dd className="font-medium text-[#172B45]">{company.state}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+                  <dt className="flex items-center gap-2 text-[#68788C]">
+                    <Calendar className="h-4 w-4" aria-hidden="true" />
+                    Incorporated on
+                  </dt>
+                  <dd className="font-medium text-[#172B45] tabular-nums">
+                    {formatDate(company.incorporated)}
+                  </dd>
+                </div>
+                <div className="flex items-start justify-between gap-4 px-4 py-3 text-sm">
+                  <dt className="flex items-center gap-2 text-[#68788C]">
+                    <Landmark className="h-4 w-4" aria-hidden="true" />
+                    Paid-up capital
+                  </dt>
+                  <dd className="text-right tabular-nums">
+                    <span className="block font-medium text-[#172B45]">
+                      {formatCapitalCompact(company.paidUpCapitalInr)}
+                    </span>
+                    {company.paidUpCapitalInr !== null ? (
+                      <span className="text-xs text-[#68788C]">
+                        {formatCapitalFull(company.paidUpCapitalInr)}
+                      </span>
+                    ) : null}
+                  </dd>
+                </div>
+              </dl>
+
+              {/* Decoded CIN structure */}
+              {cinParts ? (
+                <div>
+                  <h3 className="mb-2.5 text-[11px] font-semibold tracking-wider text-[#68788C] uppercase">
+                    CIN Structure Breakdown
+                  </h3>
+                  <dl className="grid grid-cols-2 gap-2">
+                    {cinParts.map(({ label, value }) => (
+                      <div
+                        key={label}
+                        className="rounded-md border border-[#E2E8F0] bg-[#F6F8FB] px-3 py-2"
+                      >
+                        <dt className="text-[11px] text-[#68788C]">{label}</dt>
+                        <dd className="mt-0.5 font-mono text-xs font-medium text-[#10243A]">
+                          {value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ) : null}
+            </div>
+
+            {/* Footer */}
+            <div className="border-t border-[#E2E8F0] bg-[#F6F8FB] px-5 py-3.5 sm:px-6">
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full rounded-md bg-[#10243A] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#16304D] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/30 focus:ring-offset-1"
+              >
+                Close details
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
   );
 }

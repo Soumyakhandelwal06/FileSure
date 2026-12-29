@@ -83,9 +83,17 @@ export default function CompanyTable({ items, query = '', onSelect }) {
       ) : null}
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[740px] border-collapse text-left lg:min-w-[920px]">
+        <table className="w-full min-w-[780px] border-collapse text-left lg:min-w-[980px]">
+          <colgroup>
+            <col className="w-[38%]" />
+            <col className="w-[23%]" />
+            <col className="w-[12%]" />
+            <col className="hidden w-[10%] lg:table-column" />
+            <col className="hidden w-[8%] lg:table-column" />
+            <col className="w-[9%]" />
+          </colgroup>
           <thead className="sticky top-0 z-10">
-            <tr className="border-b border-[#E2E8F0] bg-[#F6F8FB] text-[11.5px] font-semibold tracking-[0.04em] text-[#68788C] uppercase">
+            <tr className="border-b border-[#E2E8F0] bg-[#F6F8FB] text-[12px] font-semibold tracking-[0.03em] text-[#68788C] uppercase">
               <th scope="col" className="py-3 pl-5 pr-4 lg:pl-6">
                 Company Name
               </th>
@@ -131,7 +139,7 @@ export default function CompanyTable({ items, query = '', onSelect }) {
                           e.stopPropagation();
                           onSelect?.(company);
                         }}
-                        className="rounded text-left text-[14.5px] font-semibold leading-snug text-[#10243A] transition-colors duration-150 group-hover:text-[#315FCE] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/20"
+                        className="rounded text-left text-[14px] font-semibold leading-snug text-[#10243A] transition-colors duration-150 group-hover:text-[#315FCE] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/20"
                       >
                         <HighlightText text={company.name} query={query} />
                       </button>
@@ -182,17 +190,17 @@ export default function CompanyTable({ items, query = '', onSelect }) {
                   </td>
 
                   {/* State */}
-                  <td className="px-3.5 py-4 align-middle text-[13.5px] text-[#172B45] whitespace-nowrap lg:px-4">
+                  <td className="px-3.5 py-4 align-middle text-[13px] text-[#172B45] whitespace-nowrap lg:px-4">
                     {company.state}
                   </td>
 
                   {/* Incorporated */}
-                  <td className="hidden px-4 py-4 align-middle text-[13.5px] font-medium text-[#172B45] whitespace-nowrap tabular-nums lg:table-cell">
+                  <td className="hidden px-4 py-4 align-middle text-[13px] font-medium text-[#172B45] whitespace-nowrap tabular-nums lg:table-cell">
                     {formatDate(company.incorporated)}
                   </td>
 
                   {/* Paid-up Capital */}
-                  <td className="hidden px-4 py-4 text-right align-middle text-[13.5px] font-medium text-[#172B45] whitespace-nowrap tabular-nums lg:table-cell">
+                  <td className="hidden px-4 py-4 text-right align-middle text-[13px] font-medium text-[#172B45] whitespace-nowrap tabular-nums lg:table-cell">
                     {formatCapitalCompact(company.paidUpCapitalInr)}
                   </td>
 

@@ -3,7 +3,7 @@ export default function LoadingState() {
     <div
       role="status"
       aria-live="polite"
-      className="mx-auto max-w-[1200px] space-y-6 px-4 py-8 sm:px-6 lg:px-8"
+      className="mx-auto max-w-[1360px] space-y-6 px-4 py-8 sm:px-6 lg:px-8 xl:px-10"
     >
       <span className="sr-only">Loading Indian company registry records…</span>
 

@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, RotateCcw, X } from 'lucide-react';
 
 export default function FilterBar({
@@ -74,7 +75,7 @@ export default function FilterBar({
                 id="state-filter"
                 value={selectedState}
                 onChange={(e) => onStateChange(e.target.value)}
-                className="w-full appearance-none rounded-md border border-[#E2E8F0] bg-[#F6F8FB] py-2 pr-8 pl-3 text-[12.5px] font-medium text-[#172B45] transition-colors duration-150 hover:border-[#6B9BEE] hover:bg-white focus:border-[#315FCE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#315FCE]/15 sm:w-auto sm:min-w-[180px]"
+                className="w-full appearance-none rounded-md border border-[#E2E8F0] bg-[#F6F8FB] py-2 pr-8 pl-3 text-[12.5px] font-medium text-[#172B45] transition-colors duration-150 hover:border-[#5B8DEF] hover:bg-white focus:border-[#315FCE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#315FCE]/15 sm:w-auto sm:min-w-[180px]"
               >
                 <option value="">
                   State / UT: All{totalStatesCount !== null ? ` (${totalStatesCount})` : ''}
@@ -100,7 +101,7 @@ export default function FilterBar({
                 id="status-filter"
                 value={selectedStatus}
                 onChange={(e) => onStatusChange(e.target.value)}
-                className="w-full appearance-none rounded-md border border-[#E2E8F0] bg-[#F6F8FB] py-2 pr-8 pl-3 text-[12.5px] font-medium text-[#172B45] transition-colors duration-150 hover:border-[#6B9BEE] hover:bg-white focus:border-[#315FCE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#315FCE]/15 sm:w-auto sm:min-w-[172px]"
+                className="w-full appearance-none rounded-md border border-[#E2E8F0] bg-[#F6F8FB] py-2 pr-8 pl-3 text-[12.5px] font-medium text-[#172B45] transition-colors duration-150 hover:border-[#5B8DEF] hover:bg-white focus:border-[#315FCE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#315FCE]/15 sm:w-auto sm:min-w-[172px]"
               >
                 <option value="">
                   Status: All{totalStatusesCount !== null ? ` (${totalStatusesCount})` : ''}
@@ -118,16 +119,23 @@ export default function FilterBar({
               />
             </div>
 
-            {hasFilters ? (
-              <button
-                type="button"
-                onClick={onClearFilters}
-                className="animate-pop-in inline-flex items-center justify-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-[#68788C] transition-colors hover:bg-[#EFF5FD] hover:text-[#315FCE] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/20"
-              >
-                <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                Clear all
-              </button>
-            ) : null}
+            <AnimatePresence initial={false}>
+              {hasFilters ? (
+                <motion.button
+                  key="clear-filters"
+                  type="button"
+                  initial={{ opacity: 0, scale: 0.94 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.94 }}
+                  transition={{ duration: 0.14 }}
+                  onClick={onClearFilters}
+                  className="inline-flex items-center justify-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-[#68788C] transition-colors hover:bg-[#EFF5FD] hover:text-[#315FCE] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/20"
+                >
+                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                  Clear all
+                </motion.button>
+              ) : null}
+            </AnimatePresence>
           </div>
         </div>
 
@@ -141,7 +149,7 @@ export default function FilterBar({
               id="sort-select"
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value)}
-              className="appearance-none rounded-md border border-[#E2E8F0] bg-white py-2 pr-8 pl-3 text-[12.5px] font-medium text-[#172B45] transition-colors duration-150 hover:border-[#6B9BEE] focus:border-[#315FCE] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/15"
+              className="appearance-none rounded-md border border-[#E2E8F0] bg-white py-2 pr-8 pl-3 text-[12.5px] font-medium text-[#172B45] transition-colors duration-150 hover:border-[#5B8DEF] focus:border-[#315FCE] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/15"
             >
               <option value="relevance">Relevance</option>
               <option value="name">Name (A–Z)</option>
@@ -158,48 +166,56 @@ export default function FilterBar({
       </div>
 
       {/* Active filter pills */}
-      {hasFilters ? (
-        <div
-          className="animate-fade-in mt-2.5 flex flex-wrap items-center gap-1.5"
-          aria-label="Active filters"
-        >
-          {selectedState ? (
-            <span className="inline-flex items-center gap-1 rounded border border-[#DCE8FB] bg-[#EFF5FD] px-2 py-0.5 text-[11px] font-medium text-[#315FCE]">
-              <span>State: {selectedState}</span>
-              <button
-                type="button"
-                onClick={() => onStateChange('')}
-                aria-label={`Remove state filter ${selectedState}`}
-                className="rounded p-0.5 transition-colors hover:bg-[#DCE8FB]"
-              >
-                <X className="h-3 w-3" aria-hidden="true" />
-              </button>
-            </span>
-          ) : null}
+      <AnimatePresence initial={false}>
+        {hasFilters ? (
+          <motion.div
+            key="active-pills"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.16 }}
+            className="overflow-hidden"
+          >
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5" aria-label="Active filters">
+              {selectedState ? (
+                <span className="inline-flex items-center gap-1 rounded border border-[#DCE8FB] bg-[#EFF5FD] px-2 py-0.5 text-[11px] font-medium text-[#315FCE]">
+                  <span>State: {selectedState}</span>
+                  <button
+                    type="button"
+                    onClick={() => onStateChange('')}
+                    aria-label={`Remove state filter ${selectedState}`}
+                    className="rounded p-0.5 transition-colors hover:bg-[#DCE8FB]"
+                  >
+                    <X className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </span>
+              ) : null}
 
-          {selectedStatus ? (
-            <span
-              className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-medium ${
-                selectedStatus === 'Active'
-                  ? 'border-[#07885E]/20 bg-[#EAF7F1] text-[#07885E]'
-                  : selectedStatus === 'Under Liquidation'
-                    ? 'border-amber-200 bg-amber-50 text-amber-800'
-                    : 'border-[#E2E8F0] bg-[#F6F8FB] text-[#172B45]'
-              }`}
-            >
-              <span>Status: {selectedStatus}</span>
-              <button
-                type="button"
-                onClick={() => onStatusChange('')}
-                aria-label={`Remove status filter ${selectedStatus}`}
-                className="rounded p-0.5 transition-colors hover:bg-black/5"
-              >
-                <X className="h-3 w-3" aria-hidden="true" />
-              </button>
-            </span>
-          ) : null}
-        </div>
-      ) : null}
+              {selectedStatus ? (
+                <span
+                  className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-medium ${
+                    selectedStatus === 'Active'
+                      ? 'border-[#07885E]/20 bg-[#EAF7F1] text-[#07885E]'
+                      : selectedStatus === 'Under Liquidation'
+                        ? 'border-amber-200 bg-amber-50 text-amber-800'
+                        : 'border-[#E2E8F0] bg-[#F6F8FB] text-[#172B45]'
+                  }`}
+                >
+                  <span>Status: {selectedStatus}</span>
+                  <button
+                    type="button"
+                    onClick={() => onStatusChange('')}
+                    aria-label={`Remove status filter ${selectedStatus}`}
+                    className="rounded p-0.5 transition-colors hover:bg-black/5"
+                  >
+                    <X className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </span>
+              ) : null}
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

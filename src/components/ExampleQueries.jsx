@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { motion } from 'framer-motion';
 
 /**
  * Derive realistic, clickable example queries directly from the actual loaded dataset
@@ -82,11 +83,14 @@ export default function ExampleQueries({ dataset, onSelect, label = 'Try:' }) {
 
       <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
         {examples.map((item) => (
-          <button
+          <motion.button
             key={item.query}
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ duration: 0.12 }}
             onClick={() => onSelect(item.query)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#F6F8FB] px-2.5 py-1 text-xs text-[#172B45] transition-colors duration-150 hover:border-[#6B9BEE] hover:bg-[#EFF5FD] hover:text-[#315FCE] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/20"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs text-[#172B45] shadow-[0_1px_1px_rgba(11,25,43,0.03)] transition-colors duration-150 hover:border-[#5B8DEF]/55 hover:bg-[#EFF5FD] hover:text-[#315FCE] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/20"
           >
             <span className="text-[11px] font-medium text-[#68788C]">{item.kind}</span>
             <span className="text-[#CBD5E1]" aria-hidden="true">/</span>
@@ -99,7 +103,7 @@ export default function ExampleQueries({ dataset, onSelect, label = 'Try:' }) {
             >
               {item.label}
             </span>
-          </button>
+          </motion.button>
         ))}
       </div>
     </div>

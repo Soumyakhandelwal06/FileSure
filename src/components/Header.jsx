@@ -8,7 +8,7 @@ export default function Header({
 }) {
   return (
     <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white">
-      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-4 px-4 sm:h-15 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-[1360px] items-center justify-between gap-4 px-4 sm:h-15 sm:px-6 lg:px-8 xl:px-10">
         <div className="flex items-center gap-6">
           <button
             type="button"
