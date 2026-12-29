@@ -1,32 +1,36 @@
-import { Loader2 } from 'lucide-react';
-
-export default function LoadingState({
-  title = 'Loading company registry…',
-  description = 'Parsing records and preparing the search index.',
-}) {
+export default function LoadingState() {
   return (
     <div
       role="status"
       aria-live="polite"
-      className="mx-auto max-w-5xl space-y-6 px-4 py-12 sm:px-6"
+      className="mx-auto max-w-[1200px] space-y-6 px-4 py-8 sm:px-6 lg:px-8"
     >
-      <div className="flex flex-col items-center text-center">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white shadow-2xs">
-          <Loader2
-            className="h-5 w-5 animate-spin text-brand-600"
-            aria-hidden="true"
-          />
+      <span className="sr-only">Loading Indian company registry records…</span>
+
+      {/* Command header skeleton */}
+      <div className="space-y-4 rounded-lg border border-[#E2E8F0] bg-white p-6">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div className="space-y-2">
+            <div className="skeleton-shimmer h-7 w-72 rounded" />
+            <div className="skeleton-shimmer h-4 w-96 max-w-full rounded" />
+          </div>
+          <div className="skeleton-shimmer h-14 w-full rounded-lg lg:w-[440px]" />
         </div>
-        <h2 className="mt-4 text-base font-semibold text-navy-900">{title}</h2>
-        <p className="mt-1 text-sm text-slate-500">{description}</p>
+        <div className="skeleton-shimmer h-12 w-full rounded-lg" />
       </div>
 
-      {/* Lightweight skeleton placeholders */}
-      <div className="space-y-3" aria-hidden="true">
-        <div className="h-14 animate-pulse rounded-xl border border-slate-200 bg-white" />
-        <div className="grid grid-cols-1 gap-4 pt-2 md:grid-cols-2">
-          <div className="h-36 animate-pulse rounded-xl border border-slate-200 bg-white" />
-          <div className="h-36 animate-pulse rounded-xl border border-slate-200 bg-white" />
+      {/* Registry table skeleton */}
+      <div className="overflow-hidden rounded-lg border border-[#E2E8F0] bg-white">
+        <div className="skeleton-shimmer h-11 border-b border-[#E2E8F0]" />
+        <div className="divide-y divide-[#E2E8F0]">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="flex items-center justify-between gap-4 px-6 py-4">
+              <div className="skeleton-shimmer h-5 w-1/3 rounded" />
+              <div className="skeleton-shimmer hidden h-5 w-44 rounded sm:block" />
+              <div className="skeleton-shimmer hidden h-5 w-28 rounded md:block" />
+              <div className="skeleton-shimmer h-5 w-20 rounded-full" />
+            </div>
+          ))}
         </div>
       </div>
     </div>

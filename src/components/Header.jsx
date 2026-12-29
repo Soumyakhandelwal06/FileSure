@@ -1,4 +1,5 @@
-import { BookOpen, ShieldCheck } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
+import FileSureLogo from './FileSureLogo.jsx';
 
 export default function Header({
   totalCompanies = 0,
@@ -6,43 +7,56 @@ export default function Header({
   onResetHome,
 }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-xs">
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
-        <button
-          type="button"
-          onClick={onResetHome}
-          className="group flex items-center gap-2.5 rounded-lg text-left focus:outline-none focus:ring-2 focus:ring-brand-200"
-        >
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy-900 text-white shadow-xs transition group-hover:bg-navy-800">
-            <ShieldCheck className="h-[18px] w-[18px]" aria-hidden="true" />
-          </span>
-          <span className="flex items-baseline gap-1">
-            <span className="text-[17px] font-bold tracking-tight text-navy-900">
-              FileSure
+    <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white">
+      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-4 px-4 sm:h-15 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-6">
+          <button
+            type="button"
+            onClick={onResetHome}
+            className="flex items-center gap-2.5 rounded-md text-left focus:outline-none focus:ring-2 focus:ring-[#315FCE]/25"
+          >
+            <FileSureLogo className="h-7 w-7" />
+            <span className="flex items-baseline gap-0.5 leading-none">
+              <span className="font-heading text-[16px] font-bold tracking-[-0.02em] text-[#10243A]">
+                FileSure
+              </span>
+              <span className="text-[11px] font-medium text-[#68788C]">.in</span>
             </span>
-            <span className="hidden text-xs font-medium text-slate-400 sm:inline">
-              .in
-            </span>
-          </span>
-        </button>
+          </button>
 
-        <nav aria-label="Primary navigation" className="flex items-center gap-1 sm:gap-2">
+          <nav aria-label="Workspace sections" className="hidden items-center gap-1 md:flex">
+            <button
+              type="button"
+              onClick={onResetHome}
+              className="rounded-md bg-[#EFF5FD] px-2.5 py-1 text-xs font-semibold text-[#315FCE] transition-colors hover:bg-[#DCE8FB]"
+            >
+              Company Registry
+            </button>
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-3">
           {totalCompanies > 0 ? (
-            <span className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 tabular-nums md:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-              {totalCompanies.toLocaleString('en-IN')} indexed records
-            </span>
+            <div className="hidden items-center gap-2 border-r border-[#E2E8F0] pr-3 text-xs text-[#68788C] tabular-nums sm:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#07885E]" aria-hidden="true" />
+              <span>
+                <span className="font-semibold text-[#172B45]">
+                  {totalCompanies.toLocaleString('en-IN')}
+                </span>{' '}
+                indexed records
+              </span>
+            </div>
           ) : null}
 
           <button
             type="button"
             onClick={onOpenGuide}
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-navy-900 focus:outline-none focus:ring-2 focus:ring-brand-200 sm:text-sm"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#172B45] transition-colors hover:border-[#6B9BEE] hover:bg-[#EFF5FD] hover:text-[#315FCE] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/20"
           >
-            <BookOpen className="h-4 w-4 text-slate-500" aria-hidden="true" />
+            <BookOpen className="h-3.5 w-3.5 text-[#68788C]" aria-hidden="true" />
             <span>Search guide</span>
           </button>
-        </nav>
+        </div>
       </div>
     </header>
   );

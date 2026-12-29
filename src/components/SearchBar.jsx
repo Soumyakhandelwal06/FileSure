@@ -5,51 +5,67 @@ const SearchBar = forwardRef(function SearchBar(
   {
     value,
     onChange,
-    placeholder = 'Enter company name, former name, or 21-digit CIN…',
+    onSubmit,
+    placeholder = 'Search name, previous name, or CIN…',
   },
   ref
 ) {
+  const handleFormSubmit = (event) => {
+    event.preventDefault();
+    onSubmit?.(value);
+  };
+
   return (
-    <div className="relative">
+    <form onSubmit={handleFormSubmit} role="search" className="w-full">
       <label htmlFor="company-search-input" className="sr-only">
-        Search Indian companies by current name, previous name, or CIN
+        Search Indian companies by registered name, previous name, or CIN
       </label>
 
-      <Search
-        className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-slate-400 sm:left-5"
-        aria-hidden="true"
-      />
+      <div className="registry-search-shell flex items-center rounded-lg border border-[#CBD5E1] bg-white p-1.5 shadow-[0_1px_3px_rgba(16,36,58,0.05)]">
+        <div className="flex h-11 w-10 shrink-0 items-center justify-center text-[#68788C] sm:h-12 sm:w-11">
+          <Search className="h-[19px] w-[19px]" aria-hidden="true" />
+        </div>
 
-      <input
-        ref={ref}
-        id="company-search-input"
-        type="search"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        autoComplete="off"
-        spellCheck="false"
-        className="w-full rounded-xl border border-slate-300 bg-white py-3.5 pr-12 pl-12 text-[15px] text-slate-900 shadow-sm transition placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100 sm:py-4 sm:pr-20 sm:pl-13 sm:text-base"
-      />
+        <input
+          ref={ref}
+          id="company-search-input"
+          type="search"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          autoComplete="off"
+          spellCheck="false"
+          className="h-11 min-w-0 flex-1 bg-transparent pr-2 text-[15px] text-[#172B45] placeholder:text-[#68788C] focus:outline-none sm:h-12 sm:text-[15.5px]"
+        />
 
-      {value ? (
-        <button
-          type="button"
-          onClick={() => onChange('')}
-          aria-label="Clear search query"
-          className="absolute top-1/2 right-2.5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-200 sm:right-3"
-        >
-          <X className="h-4.5 w-4.5" aria-hidden="true" />
-        </button>
-      ) : (
-        <kbd
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-4 hidden -translate-y-1/2 items-center rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-400 sm:inline-flex"
-        >
-          /
-        </kbd>
-      )}
-    </div>
+        <div className="flex shrink-0 items-center gap-1.5 pr-0.5">
+          {value ? (
+            <button
+              type="button"
+              onClick={() => onChange('')}
+              aria-label="Clear search query"
+              className="animate-pop-in flex h-9 w-9 items-center justify-center rounded-md text-[#68788C] transition-colors duration-150 hover:bg-[#F6F8FB] hover:text-[#172B45] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/25"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : (
+            <kbd
+              aria-hidden="true"
+              className="hidden h-6.5 items-center rounded border border-[#E2E8F0] bg-[#F6F8FB] px-2 font-mono text-[11px] font-medium text-[#68788C] sm:inline-flex"
+            >
+              /
+            </kbd>
+          )}
+
+          <button
+            type="submit"
+            className="inline-flex h-11 shrink-0 items-center justify-center rounded-md bg-[#315FCE] px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#264EB0] active:bg-[#1E4098] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/35 focus:ring-offset-1 sm:h-12 sm:px-6"
+          >
+            Search
+          </button>
+        </div>
+      </div>
+    </form>
   );
 });
 

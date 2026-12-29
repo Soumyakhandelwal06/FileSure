@@ -1,26 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  Calendar,
-  Check,
-  ChevronRight,
-  Copy,
-  History,
-  Landmark,
-  MapPin,
-} from 'lucide-react';
+import { Check, Copy, History } from 'lucide-react';
 import StatusBadge from './StatusBadge.jsx';
+import HighlightText from './HighlightText.jsx';
 import { formatCapitalCompact, formatDate } from '../utils/format.js';
 
 const MATCH_BADGE_STYLES = {
-  cin: 'border-navy-700/20 bg-navy-900/5 text-navy-900',
-  oldName: 'border-blue-200 bg-blue-50 text-brand-700',
-  name: 'border-slate-200 bg-slate-50 text-slate-600',
+  cin: 'border-[#10243A]/20 bg-[#10243A]/5 text-[#10243A]',
+  oldName: 'border-[#315FCE]/25 bg-[#EFF5FD] text-[#264EB0]',
+  name: 'border-[#E2E8F0] bg-[#F6F8FB] text-[#172B45]',
 };
 
 export default function CompanyCard({
   company,
   matchLabel = null,
   matchedField = null,
+  query = '',
   onSelect,
 }) {
   const [copied, setCopied] = useState(false);
@@ -45,126 +39,111 @@ export default function CompanyCard({
     }
   };
 
-  const entityLabel =
-    company.companyType === 'PLC'
-      ? 'Public Ltd'
-      : company.companyType === 'PTC'
-        ? 'Private Ltd'
-        : null;
-
   return (
     <article
       onClick={() => onSelect?.(company)}
-      className={`group relative flex cursor-pointer flex-col gap-3.5 rounded-xl border bg-white p-4 shadow-2xs transition hover:border-blue-300 hover:shadow-md focus-within:border-blue-300 focus-within:ring-2 focus-within:ring-brand-100 sm:p-5 ${
-        matchedFormerName ? 'border-blue-200' : 'border-slate-200'
+      className={`flex cursor-pointer flex-col gap-3 rounded-lg border bg-white p-4 transition-colors duration-100 hover:border-[#6B9BEE] focus-within:border-[#315FCE] focus-within:ring-2 focus-within:ring-[#315FCE]/15 ${
+        matchedFormerName ? 'border-[#E2E8F0] border-l-2 border-l-[#315FCE]' : 'border-[#E2E8F0]'
       }`}
     >
-      {/* Top row: name + match provenance + status */}
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+      <div className="flex items-start justify-between gap-2.5">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-[15px] font-semibold leading-snug text-navy-900 transition group-hover:text-brand-700 sm:text-base">
-              {company.name}
-            </h3>
-            {matchLabel ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect?.(company);
+            }}
+            className="rounded text-left text-[14.5px] font-semibold leading-snug text-[#10243A] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/20"
+          >
+            <HighlightText text={company.name} query={query} />
+          </button>
+
+          {matchLabel ? (
+            <div className="mt-1.5">
               <span
-                className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase ${
+                className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-semibold leading-none tracking-wide ${
                   MATCH_BADGE_STYLES[matchedField] ||
-                  'border-slate-200 bg-slate-50 text-slate-600'
+                  'border-[#E2E8F0] bg-[#F6F8FB] text-[#68788C]'
                 }`}
               >
                 {matchLabel}
               </span>
-            ) : null}
-          </div>
-
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <button
-              type="button"
-              onClick={handleCopyCin}
-              title="Copy CIN"
-              aria-label={`Copy CIN ${company.cin}`}
-              className="inline-flex items-center gap-1.5 rounded bg-slate-50 px-2 py-0.5 font-mono text-xs text-slate-600 ring-1 ring-slate-200/80 transition hover:bg-blue-50 hover:text-brand-700 hover:ring-blue-200 focus:outline-none focus:ring-2 focus:ring-brand-200"
-            >
-              <span>{company.cin}</span>
-              {copied ? (
-                <Check className="h-3 w-3 text-emerald-600" aria-hidden="true" />
-              ) : (
-                <Copy className="h-3 w-3 text-slate-400" aria-hidden="true" />
-              )}
-            </button>
-            {entityLabel ? (
-              <span className="text-xs text-slate-400">{entityLabel}</span>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </div>
-
-        <div className="self-start">
-          <StatusBadge status={company.status} />
-        </div>
+        <StatusBadge status={company.status} />
       </div>
 
-      {/* Former registered name strip */}
-      {company.oldName ? (
-        <div
-          className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${
-            matchedFormerName
-              ? 'border-blue-200 bg-blue-50/70 text-navy-900'
-              : 'border-slate-100 bg-slate-50 text-slate-600'
-          }`}
-        >
-          <History
-            className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-              matchedFormerName ? 'text-brand-600' : 'text-slate-400'
-            }`}
-            aria-hidden="true"
-          />
-          <span className="min-w-0 leading-relaxed">
-            <span className="text-slate-500">Formerly </span>
-            <span
-              className={
-                matchedFormerName ? 'font-semibold text-navy-900' : 'font-medium text-slate-800'
-              }
-            >
-              {company.oldName}
-            </span>
-          </span>
-        </div>
-      ) : null}
-
-      {/* Metadata footer */}
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-600">
-        <dl className="flex flex-wrap items-center gap-x-5 gap-y-2 tabular-nums">
-          <div className="flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-            <dt className="sr-only">State</dt>
-            <dd className="font-medium text-slate-700">{company.state}</dd>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Calendar className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-            <dt className="sr-only">Incorporated</dt>
-            <dd>{formatDate(company.incorporated)}</dd>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Landmark className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-            <dt className="sr-only">Paid-up capital</dt>
-            <dd>{formatCapitalCompact(company.paidUpCapitalInr)}</dd>
-          </div>
-        </dl>
-
+      {/* Monospace copyable CIN + entity code */}
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelect?.(company);
-          }}
-          aria-label={`View details for ${company.name} (${company.cin})`}
-          className="inline-flex items-center gap-0.5 rounded text-xs font-medium text-brand-700 transition group-hover:translate-x-0.5 focus:outline-none focus:ring-2 focus:ring-brand-200"
+          onClick={handleCopyCin}
+          title={copied ? 'Copied CIN' : 'Copy CIN'}
+          aria-label={`Copy CIN ${company.cin}`}
+          className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#F6F8FB] px-2 py-1 font-mono text-[12px] font-medium text-[#10243A] transition-colors duration-150 hover:border-[#6B9BEE] hover:bg-[#EFF5FD] hover:text-[#315FCE] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/20"
         >
-          <span>Details</span>
-          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="truncate">
+            <HighlightText text={company.cin} query={query} />
+          </span>
+          {copied ? (
+            <Check className="h-3 w-3 shrink-0 text-[#07885E]" aria-hidden="true" />
+          ) : (
+            <Copy className="h-3 w-3 shrink-0 text-[#68788C]" aria-hidden="true" />
+          )}
         </button>
+
+        {company.companyType ? (
+          <span className="rounded border border-[#E2E8F0] bg-[#F6F8FB] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#68788C]">
+            {company.companyType}
+          </span>
+        ) : null}
       </div>
+
+      {company.oldName ? (
+        <p
+          className={`flex items-start gap-1.5 text-xs ${
+            matchedFormerName ? 'text-[#264EB0]' : 'text-[#68788C]'
+          }`}
+        >
+          <History className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 leading-relaxed">
+            Previously{' '}
+            <span className="font-medium text-[#172B45]">
+              <HighlightText text={company.oldName} query={query} />
+            </span>
+          </span>
+        </p>
+      ) : null}
+
+      {/* Crisp 3-column aligned metadata grid */}
+      <dl className="mt-auto grid grid-cols-3 gap-2 border-t border-[#E2E8F0] pt-2.5 text-xs tabular-nums">
+        <div className="min-w-0">
+          <dt className="text-[10px] font-medium tracking-wide text-[#68788C] uppercase">
+            State
+          </dt>
+          <dd className="mt-0.5 truncate font-medium text-[#172B45]">
+            {company.state}
+          </dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="text-[10px] font-medium tracking-wide text-[#68788C] uppercase">
+            Incorporated
+          </dt>
+          <dd className="mt-0.5 truncate font-medium text-[#172B45]">
+            {formatDate(company.incorporated)}
+          </dd>
+        </div>
+        <div className="min-w-0 text-right">
+          <dt className="text-[10px] font-medium tracking-wide text-[#68788C] uppercase">
+            Capital
+          </dt>
+          <dd className="mt-0.5 truncate font-medium text-[#172B45]">
+            {formatCapitalCompact(company.paidUpCapitalInr)}
+          </dd>
+        </div>
+      </dl>
     </article>
   );
 }

@@ -92,14 +92,14 @@ export default function CompanyDetailDrawer({ company, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-end bg-navy-950/40 backdrop-blur-[2px] sm:items-stretch"
+      className="fixed inset-0 z-50 flex items-end justify-end bg-[#10243A]/35 backdrop-blur-[1px] sm:items-stretch"
       role="dialog"
       aria-modal="true"
       aria-labelledby="company-drawer-title"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white shadow-2xl sm:h-full sm:max-h-none sm:max-w-md sm:rounded-none sm:border-t-0 sm:border-l"
+        className="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-xl border-t border-[#E2E8F0] bg-white shadow-xl sm:h-full sm:max-h-none sm:max-w-md sm:rounded-none sm:border-t-0 sm:border-l"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -157,13 +157,13 @@ export default function CompanyDetailDrawer({ company, onClose }) {
 
           {/* Previous name */}
           {company.oldName ? (
-            <div className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50/70 p-4">
-              <History className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+            <div className="flex items-start gap-3 rounded-lg border border-[#DCE8FB] bg-[#EFF5FD]/70 p-4">
+              <History className="mt-0.5 h-4 w-4 shrink-0 text-[#315FCE]" aria-hidden="true" />
               <div>
-                <p className="text-[11px] font-semibold tracking-wider text-brand-700 uppercase">
+                <p className="text-[11px] font-semibold tracking-wider text-[#264EB0] uppercase">
                   Previous Registered Name
                 </p>
-                <p className="mt-1 text-sm font-medium text-navy-900">{company.oldName}</p>
+                <p className="mt-1 text-sm font-medium text-[#10243A]">{company.oldName}</p>
               </div>
             </div>
           ) : (
@@ -236,7 +236,7 @@ export default function CompanyDetailDrawer({ company, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="w-full rounded-lg bg-navy-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-navy-700 focus:ring-offset-2"
+            className="w-full rounded-md bg-[#10243A] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#15283F] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/30 focus:ring-offset-1"
           >
             Close details
           </button>

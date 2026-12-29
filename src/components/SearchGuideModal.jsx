@@ -10,17 +10,17 @@ const TIPS = [
   {
     Icon: History,
     title: 'Previous registered names',
-    body: 'Search historical names (such as "Everline Foods Pvt Ltd"). Former-name matches are tagged clearly and ranked below identical current names.',
+    body: 'Search historical names recorded in the dataset. Former-name matches are tagged clearly and ranked below identical current names.',
   },
   {
     Icon: Fingerprint,
     title: 'Exact & partial CIN lookup',
-    body: 'Paste a full 21-character CIN with or without spaces/hyphens, or search partial segments such as "100137" or "MH1991". Mistyped full CINs never fuzzy-match another company.',
+    body: 'Paste a full 21-character CIN with or without spaces/hyphens, or search partial segments such as state + year or the 6-digit sequence. Mistyped full CINs never fuzzy-match another company.',
   },
   {
     Icon: SpellCheck,
     title: 'Typo tolerance',
-    body: 'Powered by Fuse.js tuned against the dataset to catch realistic spelling mistakes (e.g., "yashodep agro" or "harborly electricals").',
+    body: 'Powered by two-stage Fuse.js ranking tuned against the dataset to catch realistic spelling mistakes without introducing unrelated matches.',
   },
 ];
 
@@ -52,14 +52,14 @@ export default function SearchGuideModal({ isOpen, onClose, stats }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-navy-950/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#10243A]/35 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="search-guide-title"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-xl border border-[#E2E8F0] bg-white shadow-xl sm:rounded-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">

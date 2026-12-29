@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
 import Header from './components/Header.jsx';
 import SearchBar from './components/SearchBar.jsx';
 import ExampleQueries from './components/ExampleQueries.jsx';
+import StatsStrip from './components/StatsStrip.jsx';
 import FilterBar from './components/FilterBar.jsx';
 import CompanyCard from './components/CompanyCard.jsx';
+import CompanyTable from './components/CompanyTable.jsx';
 import CompanyDetailDrawer from './components/CompanyDetailDrawer.jsx';
 import InitialState from './components/InitialState.jsx';
 import EmptyState from './components/EmptyState.jsx';
@@ -40,17 +41,17 @@ export default function App() {
   } = useCompanySearch(dataset);
 
   const searchInputRef = useRef(null);
+  const workspaceRef = useRef(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const [isBrowsingAll, setIsBrowsingAll] = useState(false);
   const [selectedCompany, setSelectedCompany] = useState(null);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
 
-  // Reset pagination whenever search or filters change.
+  // Reset pagination whenever search, filters, or sort order changes.
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
   }, [query, selectedState, selectedStatus, sortBy]);
 
-  // Press "/" outside form inputs to jump straight to the search bar.
+  // Press "/" outside form fields to jump directly to search.
   useEffect(() => {
     const onKeyDown = (event) => {
       if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -66,21 +67,31 @@ export default function App() {
 
   const handleSelectExample = (exampleQuery) => {
     setQuery(exampleQuery);
-    setIsBrowsingAll(false);
     searchInputRef.current?.focus();
+  };
+
+  const handleSearchSubmit = (submittedQuery) => {
+    if (!submittedQuery.trim()) {
+      searchInputRef.current?.focus();
+      return;
+    }
+    workspaceRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
   const handleResetHome = () => {
     resetAll();
-    setIsBrowsingAll(false);
     setSelectedCompany(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC]">
-        <Header totalCompanies={0} onOpenGuide={() => setIsGuideOpen(true)} onResetHome={handleResetHome} />
+      <div className="min-h-screen bg-[#F6F8FB]">
+        <Header
+          totalCompanies={0}
+          onOpenGuide={() => setIsGuideOpen(true)}
+          onResetHome={handleResetHome}
+        />
         <LoadingState />
       </div>
     );
@@ -88,8 +99,12 @@ export default function App() {
 
   if (error || !dataset) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC]">
-        <Header totalCompanies={0} onOpenGuide={() => setIsGuideOpen(true)} onResetHome={handleResetHome} />
+      <div className="min-h-screen bg-[#F6F8FB]">
+        <Header
+          totalCompanies={0}
+          onOpenGuide={() => setIsGuideOpen(true)}
+          onResetHome={handleResetHome}
+        />
         <main className="mx-auto max-w-2xl px-4 py-14 sm:px-6">
           <ErrorState
             title="Could not load company dataset"
@@ -103,11 +118,14 @@ export default function App() {
   }
 
   const { stats } = dataset;
-  const hasActiveCriteria =
-    queryMeta.kind !== 'empty' || Boolean(selectedState) || Boolean(selectedStatus);
-  const showInitialState = !hasActiveCriteria && !isBrowsingAll;
   const visibleResults = results.slice(0, visibleCount);
   const hasMore = results.length > visibleCount;
+  const activeQueryLabel =
+    queryMeta.kind !== 'empty' && queryMeta.trimmed
+      ? queryMeta.trimmed.length > 36
+        ? `${queryMeta.trimmed.slice(0, 36)}…`
+        : queryMeta.trimmed
+      : '';
 
   const emptyConfig = (() => {
     if (queryMeta.kind === 'invalid') {
@@ -137,7 +155,7 @@ export default function App() {
           'Exact CIN lookup did not match any record. Mistyped full CINs are not fuzzy-matched so you never get the wrong entity.',
         hints: [
           'Double-check every character of the 21-character CIN.',
-          'Search using the last 6 sequence digits (e.g., "100137").',
+          'Search using the last 6 sequence digits or state + year code.',
           'Search by current or previous company name instead.',
         ],
         actionLabel: 'Clear search',
@@ -153,7 +171,7 @@ export default function App() {
           description: `${hiddenByStateCount.toLocaleString('en-IN')} matching record(s) exist in other states.`,
           hints: [
             `Remove the "${selectedState}" state filter to view all matches.`,
-            'Double-check whether the company is registered in a different state.',
+            'Verify whether the company is registered in a different state.',
           ],
           actionLabel: 'Show all states',
           onAction: () => setSelectedState(''),
@@ -166,7 +184,7 @@ export default function App() {
           description: `${hiddenByStatusCount.toLocaleString('en-IN')} matching record(s) exist under other statuses.`,
           hints: [
             `Remove the "${selectedStatus}" status filter to view all matches.`,
-            'Renamed or historical entities may be Amalgamated, Strike Off, or Under Liquidation.',
+            'Historical entities may be Amalgamated, Strike Off, or Under Liquidation.',
           ],
           actionLabel: 'Show all statuses',
           onAction: () => setSelectedStatus(''),
@@ -178,7 +196,7 @@ export default function App() {
         description: `${hiddenByFiltersCount.toLocaleString('en-IN')} matching record(s) are hidden by your active filters.`,
         hints: [
           'Remove one or more filters to broaden the result set.',
-          'Your search query will remain intact when you clear filters.',
+          'Your search query stays intact when you clear filters.',
         ],
         actionLabel: 'Clear all filters',
         onAction: clearFilters,
@@ -188,11 +206,10 @@ export default function App() {
 
     return {
       title: 'No matching companies found',
-      description:
-        `We searched current names, previous registered names, and CINs across all ${stats.totalCompanies.toLocaleString('en-IN')} records with no matches.`,
+      description: `We searched current names, previous registered names, and CINs across all ${stats.totalCompanies.toLocaleString('en-IN')} records with no matches.`,
       hints: [
         'Check the spelling of the company name.',
-        'Try a shorter company name (for example, just the brand word).',
+        'Try a shorter company name (just the brand keyword).',
         'Try a previous company name if the entity was renamed.',
         'Search using the CIN or a partial sequence number.',
         ...(selectedState || selectedStatus
@@ -200,66 +217,71 @@ export default function App() {
           : []),
       ],
       actionLabel: 'Reset search & filters',
-      onAction: () => {
-        resetAll();
-        setIsBrowsingAll(false);
-      },
+      onAction: resetAll,
       showSuggestions: true,
     };
   })();
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
+    <div className="flex min-h-screen flex-col bg-[#F6F8FB]">
       <Header
         totalCompanies={stats.totalCompanies}
         onOpenGuide={() => setIsGuideOpen(true)}
         onResetHome={handleResetHome}
       />
 
-      {/* Focal search hero band */}
-      <section className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-semibold tracking-wider text-brand-700 uppercase">
-              Corporate Registry Search
-            </p>
-            <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-navy-900 sm:text-4xl">
-              Find Indian company records accurately
-            </h1>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-              Built for due diligence and compliance checks. Search by current name,
-              previous registered name, or CIN across{' '}
-              <span className="font-medium text-slate-800 tabular-nums">
-                {stats.totalCompanies.toLocaleString('en-IN')}
-              </span>{' '}
-              company records.
-            </p>
+      {/* Compact editorial search command header (product workspace, not a marketing hero) */}
+      <section className="border-b border-[#E2E8F0] bg-white">
+        <div className="mx-auto max-w-[1200px] space-y-6 px-4 py-7 sm:px-6 lg:px-8 lg:py-8">
+          <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between xl:gap-8">
+            <div className="max-w-lg">
+              <h1 className="font-heading text-[25px] font-bold leading-tight tracking-[-0.025em] text-[#10243A] sm:text-[29px]">
+                Company intelligence, made accessible.
+              </h1>
+              <p className="mt-1.5 text-[14.5px] leading-relaxed text-[#68788C]">
+                Find and identify Indian companies using their registered name, previous name or CIN.
+              </p>
+            </div>
+
+            <div className="w-full xl:max-w-[540px]">
+              <StatsStrip stats={stats} />
+            </div>
           </div>
 
-          <div className="mx-auto mt-7 max-w-3xl space-y-4">
+          <div className="space-y-3">
             <SearchBar
               ref={searchInputRef}
               value={query}
-              onChange={(nextValue) => {
-                setQuery(nextValue);
-                if (nextValue.trim()) setIsBrowsingAll(false);
-              }}
+              onSubmit={handleSearchSubmit}
+              onChange={setQuery}
             />
+
             {queryMeta.kind === 'invalid' ? (
-              <p role="alert" className="text-center text-xs font-medium text-amber-800">
+              <p role="alert" className="text-xs font-medium text-amber-800">
                 {queryMeta.message}
               </p>
             ) : null}
-            <ExampleQueries onSelect={handleSelectExample} />
+
+            <ExampleQueries dataset={dataset} onSelect={handleSelectExample} />
           </div>
         </div>
       </section>
 
-      {/* Main workspace: filters + states/results */}
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      {/* Main centered registry workspace */}
+      <main
+        ref={workspaceRef}
+        className="mx-auto w-full max-w-[1200px] flex-1 space-y-4 px-4 py-6 sm:px-6 lg:px-8"
+      >
+        {warnings.length > 0 ? (
+          <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+            {warnings.length} data warning(s) noted while importing CSV records.
+          </div>
+        ) : null}
+
+        {/* Unified Registry Workspace: Filter Toolbar + Live Results Table / Cards */}
         <section
-          aria-label="Filter companies"
-          className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:px-5 sm:py-4"
+          aria-label="Company registry results"
+          className="overflow-hidden rounded-lg border border-[#E2E8F0] bg-white shadow-[0_1px_3px_rgba(16,36,58,0.05)]"
         >
           <FilterBar
             states={dataset.states}
@@ -271,117 +293,85 @@ export default function App() {
             onStateChange={setSelectedState}
             onStatusChange={setSelectedStatus}
             onClearFilters={clearFilters}
+            sortBy={sortBy}
+            onSortChange={setSortBy}
+            resultCount={results.length}
+            hiddenByFiltersCount={hiddenByFiltersCount}
+            queryLabel={activeQueryLabel}
           />
-        </section>
 
-        {warnings.length > 0 ? (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-            {warnings.length} data warning(s) noted while importing CSV records.
-          </div>
-        ) : null}
-
-        {showInitialState ? (
-          <InitialState
-            stats={stats}
-            onBrowseAll={() => setIsBrowsingAll(true)}
-          />
-        ) : (
-          <section aria-label="Search results" className="space-y-4">
-            {/* Results summary & sort toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div
-                role="status"
-                aria-live="polite"
-                aria-atomic="true"
-                className="text-sm text-slate-600 tabular-nums"
-              >
-                <span className="font-semibold text-navy-900">
-                  {results.length.toLocaleString('en-IN')}
-                </span>{' '}
-                {results.length === 1 ? 'company' : 'companies'} matched
-                {hiddenByFiltersCount > 0 ? (
-                  <span className="ml-1.5 text-xs text-slate-500">
-                    ({hiddenByFiltersCount.toLocaleString('en-IN')} hidden by filters)
-                  </span>
-                ) : null}
+          {visibleResults.length === 0 ? (
+            <EmptyState
+              dataset={dataset}
+              title={emptyConfig.title}
+              description={emptyConfig.description}
+              hints={emptyConfig.hints}
+              actionLabel={emptyConfig.actionLabel}
+              onAction={emptyConfig.onAction}
+              showSuggestions={emptyConfig.showSuggestions}
+              onSelectSuggestion={handleSelectExample}
+            />
+          ) : (
+            <>
+              {/* Desktop & tablet adaptive registry table */}
+              <div className="hidden md:block">
+                <CompanyTable
+                  items={visibleResults}
+                  query={queryMeta.kind !== 'empty' ? queryMeta.trimmed : ''}
+                  onSelect={setSelectedCompany}
+                />
               </div>
 
-              <div className="flex items-center gap-2">
-                <label
-                  htmlFor="sort-select"
-                  className="text-xs font-medium text-slate-500"
-                >
-                  Sort by
-                </label>
-                <div className="relative">
-                  <select
-                    id="sort-select"
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
-                    className="appearance-none rounded-lg border border-slate-300 bg-white py-1.5 pr-8 pl-3 text-xs font-medium text-slate-700 shadow-2xs transition hover:border-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100"
-                  >
-                    <option value="relevance">Relevance</option>
-                    <option value="name">Name (A–Z)</option>
-                    <option value="newest">Newest incorporated</option>
-                    <option value="oldest">Oldest incorporated</option>
-                    <option value="capital_desc">Highest capital</option>
-                  </select>
-                  <ChevronDown
-                    className="pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
-                    aria-hidden="true"
+              {/* Mobile registry cards */}
+              <div className="grid grid-cols-1 gap-3 bg-[#F6F8FB]/70 p-3 sm:p-4 md:hidden">
+                {visibleResults.map(({ company, matchLabel, matchedField }) => (
+                  <CompanyCard
+                    key={company.cin}
+                    company={company}
+                    matchLabel={matchLabel}
+                    matchedField={matchedField}
+                    query={queryMeta.kind !== 'empty' ? queryMeta.trimmed : ''}
+                    onSelect={setSelectedCompany}
                   />
-                </div>
+                ))}
               </div>
-            </div>
 
-            {visibleResults.length === 0 ? (
-              <EmptyState
-                title={emptyConfig.title}
-                description={emptyConfig.description}
-                hints={emptyConfig.hints}
-                actionLabel={emptyConfig.actionLabel}
-                onAction={emptyConfig.onAction}
-                showSuggestions={emptyConfig.showSuggestions}
-                onSelectSuggestion={handleSelectExample}
-              />
-            ) : (
-              <>
-                <div className="space-y-3">
-                  {visibleResults.map(({ company, matchLabel, matchedField }) => (
-                    <CompanyCard
-                      key={company.cin}
-                      company={company}
-                      matchLabel={matchLabel}
-                      matchedField={matchedField}
-                      onSelect={setSelectedCompany}
-                    />
-                  ))}
-                </div>
+              {/* Footer pagination bar inside workspace */}
+              <div className="flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] bg-[#F6F8FB]/60 px-4 py-3 sm:flex-row sm:px-6">
+                <p className="text-xs text-[#68788C] tabular-nums">
+                  Showing{' '}
+                  <span className="font-semibold text-[#172B45]">
+                    1–{visibleResults.length}
+                  </span>{' '}
+                  of{' '}
+                  <span className="font-semibold text-[#172B45]">
+                    {results.length.toLocaleString('en-IN')}
+                  </span>{' '}
+                  {results.length === 1 ? 'record' : 'records'}
+                </p>
 
                 {hasMore ? (
-                  <div className="flex flex-col items-center gap-2 pt-3">
-                    <button
-                      type="button"
-                      onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                      className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-navy-900 shadow-2xs transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100"
-                    >
-                      Load more ({results.length - visibleCount} remaining)
-                    </button>
-                    <p className="text-xs text-slate-500 tabular-nums">
-                      Showing {visibleResults.length} of {results.length.toLocaleString('en-IN')}
-                    </p>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                    className="rounded-md border border-[#E2E8F0] bg-white px-4 py-1.5 text-xs font-semibold text-[#172B45] transition-colors hover:border-[#6B9BEE] hover:bg-[#EFF5FD] hover:text-[#315FCE] focus:outline-none focus:ring-2 focus:ring-[#315FCE]/20"
+                  >
+                    Load {Math.min(PAGE_SIZE, results.length - visibleCount)} more
+                  </button>
                 ) : null}
-              </>
-            )}
-          </section>
-        )}
+              </div>
+            </>
+          )}
+        </section>
+
+        {/* Compact, secondary horizontal search-capabilities reference strip */}
+        <InitialState />
       </main>
 
-      <footer className="mt-8 border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:px-6">
+      <footer className="mt-6 border-t border-[#E2E8F0] bg-white">
+        <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-[#68788C] sm:flex-row sm:px-6 lg:px-8">
           <p>
-            <span className="font-semibold text-navy-900">FileSure</span> · Company search interface over fictional Indian corporate dataset
+            <span className="font-semibold text-[#10243A]">FileSure</span> · Indian corporate registry search over fictional dataset
           </p>
           <p className="tabular-nums">
             {stats.totalCompanies.toLocaleString('en-IN')} records · {stats.stateCount} states &amp; UTs
