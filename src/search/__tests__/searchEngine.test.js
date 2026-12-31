@@ -359,5 +359,75 @@ describe('Company Search Engine (actual 600-row companies.csv)', () => {
       expect(activeRes.results).toHaveLength(1);
       expect(activeRes.results[0].company.cin).toBe('U00000MH2024PTC000002');
     });
+
+    it('covers all 10 states and all 4 statuses summing exactly to 600 records', () => {
+      const stateTotal = dataset.states.reduce(
+        (sum, st) => sum + search('', { selectedState: st }).results.length,
+        0
+      );
+      expect(stateTotal).toBe(600);
+
+      const statusTotal = dataset.statuses.reduce(
+        (sum, s) => sum + search('', { selectedStatus: s }).results.length,
+        0
+      );
+      expect(statusTotal).toBe(600);
+    });
+
+    it('supports all sort options (including A-Z and Z-A) without mutating source order', () => {
+      const originalOrder = dataset.companies.map((c) => c.cin);
+
+      const asc = search('', { sortBy: 'name' }).results;
+      const desc = search('', { sortBy: 'name_desc' }).results;
+      expect(asc[0].company.name.localeCompare(asc.at(-1).company.name)).toBeLessThan(0);
+      expect(desc[0].company.name.localeCompare(desc.at(-1).company.name)).toBeGreaterThan(0);
+      expect(asc[0].company.name).toBe(desc.at(-1).company.name);
+
+      const newest = search('', { sortBy: 'newest' }).results;
+      const oldest = search('', { sortBy: 'oldest' }).results;
+      expect(newest[0].company.incorporated >= newest.at(-1).company.incorporated).toBe(true);
+      expect(oldest[0].company.incorporated <= oldest.at(-1).company.incorporated).toBe(true);
+
+      const capital = search('', { sortBy: 'capital_desc' }).results;
+      expect(capital[0].company.paidUpCapitalInr).toBeGreaterThanOrEqual(
+        capital.at(-1).company.paidUpCapitalInr
+      );
+
+      expect(dataset.companies.map((c) => c.cin)).toEqual(originalOrder);
+    });
+
+    it('paginates all 600 records cleanly in slices of 20 with zero duplicates or gaps', () => {
+      const pageSize = 20;
+      const all = search('', { sortBy: 'name' }).results;
+      const seen = new Set();
+
+      for (let start = 0; start < all.length; start += pageSize) {
+        const page = all.slice(start, start + pageSize);
+        expect(page.length).toBeLessThanOrEqual(pageSize);
+        for (const entry of page) {
+          expect(seen.has(entry.company.cin)).toBe(false);
+          seen.add(entry.company.cin);
+        }
+      }
+
+      expect(seen.size).toBe(600);
+    });
+
+    it('handles transposed typos, Unicode queries, and invalid 21-char CINs safely', () => {
+      expect(search('cahndika textiles').results[0].company.name).toContain('Chandika Textiles');
+      expect(search('blupeaek software').results[0].company.name).toContain('Bluepeak Software');
+      expect(search('evrelin foods').results[0].company.cin).toBe('U91543WB1991PTC100411');
+
+      for (const unicodeQuery of ['चाँदिका', 'café', '日本語']) {
+        const res = search(unicodeQuery);
+        expect(res.queryMeta.kind).toBe('text');
+        expect(res.results).toHaveLength(0);
+      }
+
+      const invalidCin = search('U12345XX9999ZZZ000000');
+      expect(invalidCin.queryMeta.kind).toBe('cin');
+      expect(invalidCin.queryMeta.isFullCin).toBe(true);
+      expect(invalidCin.results).toHaveLength(0);
+    });
   });
 });

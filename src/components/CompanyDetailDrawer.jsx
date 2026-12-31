@@ -26,6 +26,7 @@ export default function CompanyDetailDrawer({ company, onClose }) {
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef(null);
   const closeButtonRef = useRef(null);
+  const dialogRef = useRef(null);
   const previousFocusRef = useRef(null);
 
   useEffect(() => {
@@ -47,7 +48,25 @@ export default function CompanyDetailDrawer({ company, onClose }) {
     closeButtonRef.current?.focus();
 
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
 
@@ -106,6 +125,7 @@ export default function CompanyDetailDrawer({ company, onClose }) {
           onClick={onClose}
         >
           <motion.div
+            ref={dialogRef}
             key="drawer-panel"
             initial={{ opacity: 0, x: 28 }}
             animate={{ opacity: 1, x: 0 }}

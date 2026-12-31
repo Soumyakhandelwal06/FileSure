@@ -153,6 +153,7 @@ export default function FilterBar({
             >
               <option value="relevance">Relevance</option>
               <option value="name">Name (A–Z)</option>
+              <option value="name_desc">Name (Z–A)</option>
               <option value="newest">Newest incorporated</option>
               <option value="oldest">Oldest incorporated</option>
               <option value="capital_desc">Highest capital</option>

@@ -52,6 +52,13 @@ export function compareSearchResults(a, b, sortBy = 'relevance') {
     );
   }
 
+  if (sortBy === 'name_desc') {
+    return (
+      b.company.name.localeCompare(a.company.name) ||
+      a.company.cinNormalized.localeCompare(b.company.cinNormalized)
+    );
+  }
+
   if (sortBy === 'newest') {
     const yearDiff = (b.company.incorporated || '').localeCompare(a.company.incorporated || '');
     return (
